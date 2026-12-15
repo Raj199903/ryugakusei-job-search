@@ -164,8 +164,10 @@ export default function Home() {
 
   // Load saved jobs from browser storage
   useEffect(() => {
-    const stored = localStorage.getItem("saved_ryugakusei_jobs");
-    if (stored) setSavedIds(JSON.parse(stored));
+    Promise.resolve().then(() => {
+      const stored = localStorage.getItem("saved_ryugakusei_jobs");
+      if (stored) setSavedIds(JSON.parse(stored));
+    });
   }, []);
 
   const toggleSaveJob = (id: string | number) => {
