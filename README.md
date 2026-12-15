@@ -1,36 +1,30 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# 留学生のための求人検索（Ryugakusei Job Search）
 
-## Getting Started
+外国人留学生（札幌・全国）が、入管法の「週28時間労働制限（資格外活動許可）」を守りながら、自分の日本語レベルや希望条件に合ったアルバイト・就職先を探せるWebアプリケーションです。
 
-First, run the development server:
+- **公開URL（Vercel）**: https://ryugakusei-job-search-chi.vercel.app
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## 主な機能
+1. **留学生向け求人検索＆複合フィルタリング**（勤務地・職種・日本語レベル N1〜N5・最低給与・未経験歓迎）
+2. **週28時間労働制限＆月収目安シミュレーター**（時給と週の労働時間から月収を自動計算し、28時間超過時に警告を表示）
+3. **3言語UI切り替え対応**（日本語・英語・ネパール語）
+4. **データベース連携による求人投稿・管理機能**（新規求人の投稿・保存・削除）
+5. **外部REST API連携によるリアルタイム求人取得**（Jooble API）
+6. **お気に入り求人保存機能**（ブラウザの localStorage に保存）
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## 使った技術・サービス
+- **フロントエンド**: Next.js (App Router), React, TypeScript, Tailwind CSS
+- **バックエンド / API**: Next.js Route Handlers (`/api/jobs`, `/api/db-jobs`), Jooble REST API
+- **データベース**: MySQL / TiDB Cloud (`mysql2/promise`)
+- **テスト・CI/CD**: Jest, React Testing Library, GitHub Actions
+- **ホスティング**: Vercel
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## 設計の工夫
+- **ハイブリッド求人データ設計**: 外部API（Jooble API）からの広域リアルタイム求人データと、独自データベース（MySQL）に保存された留学生歓迎・特集求人を統合して一覧表示する設計にしました。
+- **DB自動初期化処理**: `lib/db.js` および `app/api/db-jobs/route.js` にて、初回アクセス時にデータベース・テーブル作成および初期データの自動投入を行うことで、環境構築時のエラーを防ぐ工夫をしています。
+- **留学生特有の課題解決**: 単なる求人検索にとどまらず、週28時間制限の自動判定と多言語（日・英・ネパール語）対応により、来日直後の留学生でも直感的に利用できるUIを設計しました。
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## 出典・ライセンス・AI利用について
+- **求人データAPI**: Jooble API（https://jooble.org/api/about）を利用しています。
+- **アイコン・記号**: 標準のUnicode文字およびテキスト記号のみを使用しており、著作権侵害となるキャラクター画像・企業ロゴ等は一切使用していません。
+- **生成AIの利用**: コード実装の補助、テストケースの作成、および多言語翻訳文言の作成に生成AIを活用しました。
