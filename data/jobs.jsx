@@ -1,44 +1,52 @@
+// data/jobs.jsx
+export async function fetchRealJobs(location = "札幌市", keyword = "アルバイト") {
+  try {
+    const response = await fetch("/api/jobs", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        keywords: keyword,
+        location: location,
+      }),
+    });
 
-const jobs = [
-  {
-    id: 1,
-    title: "ホテルのフロントスタッフ",
-    company: "札幌サンプルホテル",
-    location: "北海道札幌市",
-    type: "hotel",
-    level: "N3",
-    salaryType: "monthly",
-    salary: 220000,
-    salaryText: "月給22万円〜",
-    beginner: true,
-    description: "未経験歓迎。接客やチェックイン対応。",
-  },
-  {
-    id: 2,
-    title: "コンビニスタッフ",
-    company: "サンプルコンビニ",
-    location: "北海道札幌市",
-    type: "convenience",
-    level: "N4",
-    salaryType: "hoursly",
-    salary: 1100,
-    salaryText: "時給1,100円〜",
-    beginner: true,
-    description: "レジ、商品陳列、店内清掃など。",
-  },
-  {
-    id: 3,
-    title: "Web開発アシスタント",
-    company: "サンプルIT会社",
-    location: "東京都",
-    type: "it",
-    level: "N2",
-    salaryType: "monthly",
-    salary: 240000,
-    salaryText: "月給24万円〜",
-    beginner: false,
-    description: "Webサイトの開発やテストをサポート。",
-  },
-];
+    const data = await response.json();
 
-export default jobs;
+    return (data.jobs || []).map((job, index) => {
+      const text = (job.title + " " + (job.snippet || "")).toLowerCase();
+
+      let level = "N3";
+      if (text.includes("n1")) level = "N1";
+      else if (text.includes("n2")) level = "N2";
+      else if (text.includes("n4") || text.includes("日常会話")) level = "N4";
+      else if (text.includes("n5") || text.includes("日本語不要") || text.includes("english")) level = "N5";
+
+      const isMonthly = job.salary && job.salary.includes("万");
+      const salaryNum = parseInt((job.salary || "1100").replace(/[^0-9]/g, "")) || 1100;
+
+      return {
+        id: job.id || index + 1,
+        title: job.title,
+        company: job.company || "企業名非公開",
+        location: job.location || location,
+        type: text.includes("hotel") || text.includes("ホテル")
+          ? "hotel"
+          : text.includes("restaurant") || text.includes("kitchen") || text.includes("飲食") || text.includes("居酒屋")
+          ? "restaurant"
+          : text.includes("convenience") || text.includes("コンビニ")
+          ? "convenience"
+          : "it",
+        level: level,
+        salaryType: isMonthly ? "monthly" : "hourly",
+        salary: isMonthly && salaryNum < 1000 ? salaryNum * 10000 : salaryNum,
+        salaryText: job.salary || "時給1,100円〜（応相談）",
+        beginner: text.includes("未経験") || text.includes("no experience") || true,
+        description: job.snippet ? job.snippet.replace(/<[^>]*>?/gm, "") : "詳細をご確認ください。",
+        link: job.link || "#",
+      };
+    });
+  } catch (error) {
+    console.error("Job fetch error:", error);
+    return [];
+  }
+}
